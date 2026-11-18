@@ -1,0 +1,478 @@
+bandwidth_test on deg0018, Fri Oct  9 09:29:08 AM MDT 2026
+### nvidia-smi topo -m
+	[4mGPU0	GPU1	GPU2	GPU3	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NV4	NV4	NV4	48-63,112-127	3		N/A
+GPU1	NV4	 X 	NV4	NV4	32-47,96-111	2		N/A
+GPU2	NV4	NV4	 X 	NV4	16-31,80-95	1		N/A
+GPU3	NV4	NV4	NV4	 X 	0-15,64-79	0		N/A
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+### nvidia-smi --query-gpu=index,name,pci.bus_id,pcie.link.gen.max,pcie.link.width.max --format=csv
+index, name, pci.bus_id, pcie.link.gen.max, pcie.link.width.max
+0, NVIDIA A100-SXM4-40GB, 00000000:03:00.0, 4, 16
+1, NVIDIA A100-SXM4-40GB, 00000000:41:00.0, 4, 16
+2, NVIDIA A100-SXM4-40GB, 00000000:82:00.0, 4, 16
+3, NVIDIA A100-SXM4-40GB, 00000000:C1:00.0, 4, 16
+### numactl -H
+available: 4 nodes (0-3)
+node 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79
+node 0 size: 128294 MB
+node 0 free: 119066 MB
+node 1 cpus: 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95
+node 1 size: 129014 MB
+node 1 free: 125003 MB
+node 2 cpus: 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111
+node 2 size: 129014 MB
+node 2 free: 125363 MB
+node 3 cpus: 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127
+node 3 size: 128926 MB
+node 3 free: 125273 MB
+node distances:
+node   0   1   2   3 
+  0:  10  12  12  12 
+  1:  12  10  12  12 
+  2:  12  12  10  12 
+  3:  12  12  12  10 
+### numactl --cpunodebind=3 --membind=3 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=0 --memory=pinned --htod --dtoh --csv
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 0: NVIDIA A100-SXM4-40GB
+ Quick Mode
+
+bandwidthTest-H2D-Pinned, Bandwidth = 26018.1 MB/s, Time = 0.00123 s, Size = 33554432 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Pinned, Bandwidth = 21684.8 MB/s, Time = 0.00148 s, Size = 33554432 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=3 --membind=3 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=0 --memory=pageable --htod --dtoh --csv
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 0: NVIDIA A100-SXM4-40GB
+ Quick Mode
+
+bandwidthTest-H2D-Paged, Bandwidth = 15940.8 MB/s, Time = 0.00201 s, Size = 33554432 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Paged, Bandwidth = 11161.5 MB/s, Time = 0.00287 s, Size = 33554432 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=1 --membind=1 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=0 --memory=pageable --htod --dtoh --csv
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 0: NVIDIA A100-SXM4-40GB
+ Quick Mode
+
+bandwidthTest-H2D-Paged, Bandwidth = 16065.1 MB/s, Time = 0.00199 s, Size = 33554432 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Paged, Bandwidth = 11293.5 MB/s, Time = 0.00283 s, Size = 33554432 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=2 --membind=2 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=1 --memory=pinned --htod --dtoh --csv
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 1: NVIDIA A100-SXM4-40GB
+ Quick Mode
+
+bandwidthTest-H2D-Pinned, Bandwidth = 26037.2 MB/s, Time = 0.00123 s, Size = 33554432 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Pinned, Bandwidth = 21585.1 MB/s, Time = 0.00148 s, Size = 33554432 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=2 --membind=2 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=1 --memory=pageable --htod --dtoh --csv
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 1: NVIDIA A100-SXM4-40GB
+ Quick Mode
+
+bandwidthTest-H2D-Paged, Bandwidth = 15767.5 MB/s, Time = 0.00203 s, Size = 33554432 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Paged, Bandwidth = 8869.9 MB/s, Time = 0.00361 s, Size = 33554432 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=0 --membind=0 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=1 --memory=pageable --htod --dtoh --csv
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 1: NVIDIA A100-SXM4-40GB
+ Quick Mode
+
+bandwidthTest-H2D-Paged, Bandwidth = 15283.6 MB/s, Time = 0.00209 s, Size = 33554432 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Paged, Bandwidth = 11231.5 MB/s, Time = 0.00285 s, Size = 33554432 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=1 --membind=1 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=2 --memory=pinned --htod --dtoh --csv
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 2: NVIDIA A100-SXM4-40GB
+ Quick Mode
+
+bandwidthTest-H2D-Pinned, Bandwidth = 26053.9 MB/s, Time = 0.00123 s, Size = 33554432 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Pinned, Bandwidth = 21589.4 MB/s, Time = 0.00148 s, Size = 33554432 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=1 --membind=1 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=2 --memory=pageable --htod --dtoh --csv
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 2: NVIDIA A100-SXM4-40GB
+ Quick Mode
+
+bandwidthTest-H2D-Paged, Bandwidth = 15769.8 MB/s, Time = 0.00203 s, Size = 33554432 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Paged, Bandwidth = 10051.8 MB/s, Time = 0.00318 s, Size = 33554432 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=3 --membind=3 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=2 --memory=pageable --htod --dtoh --csv
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 2: NVIDIA A100-SXM4-40GB
+ Quick Mode
+
+bandwidthTest-H2D-Paged, Bandwidth = 16361.1 MB/s, Time = 0.00196 s, Size = 33554432 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Paged, Bandwidth = 9415.3 MB/s, Time = 0.00340 s, Size = 33554432 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=0 --membind=0 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=3 --memory=pinned --htod --dtoh --csv
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 3: NVIDIA A100-SXM4-40GB
+ Quick Mode
+
+bandwidthTest-H2D-Pinned, Bandwidth = 26036.5 MB/s, Time = 0.00123 s, Size = 33554432 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Pinned, Bandwidth = 21522.7 MB/s, Time = 0.00149 s, Size = 33554432 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=0 --membind=0 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=3 --memory=pageable --htod --dtoh --csv
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 3: NVIDIA A100-SXM4-40GB
+ Quick Mode
+
+bandwidthTest-H2D-Paged, Bandwidth = 15405.0 MB/s, Time = 0.00208 s, Size = 33554432 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Paged, Bandwidth = 11206.9 MB/s, Time = 0.00286 s, Size = 33554432 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=2 --membind=2 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=3 --memory=pageable --htod --dtoh --csv
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 3: NVIDIA A100-SXM4-40GB
+ Quick Mode
+
+bandwidthTest-H2D-Paged, Bandwidth = 15909.1 MB/s, Time = 0.00201 s, Size = 33554432 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Paged, Bandwidth = 11298.9 MB/s, Time = 0.00283 s, Size = 33554432 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### ./nvbandwidth -t host_to_device_memcpy_ce device_to_host_memcpy_ce
+nvbandwidth Version: v0.10.0
+Built from Git version: v0.10
+
+CUDA Runtime Version: 12.9 (12090)
+CUDA Driver Version (API): 13.0 (13000)
+Driver Version: 580.65.06
+
+Running host_to_device_memcpy_ce.
+memcpy CE CPU(row) -> GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0     26.77     26.79     26.78     26.77
+
+SUM host_to_device_memcpy_ce 107.11
+COEFFICIENT_OF_VARIATION host_to_device_memcpy_ce 0.00
+
+Running device_to_host_memcpy_ce.
+memcpy CE CPU(row) <- GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0     26.05     26.05     26.21     26.04
+
+SUM device_to_host_memcpy_ce 104.35
+COEFFICIENT_OF_VARIATION device_to_host_memcpy_ce 0.03
+
+NOTE: The reported results may not reflect the full capabilities of the platform.
+Performance can vary with software drivers, hardware clocks, and system topology.
+
+### numactl --cpunodebind=0 --membind=0 ./nvbandwidth -d -t host_to_device_memcpy_ce device_to_host_memcpy_ce
+nvbandwidth Version: v0.10.0
+Built from Git version: v0.10
+
+CUDA Runtime Version: 12.9 (12090)
+CUDA Driver Version (API): 13.0 (13000)
+Driver Version: 580.65.06
+
+Running host_to_device_memcpy_ce.
+memcpy CE CPU(row) -> GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0     26.77     26.79     26.78     26.77
+
+SUM host_to_device_memcpy_ce 107.10
+COEFFICIENT_OF_VARIATION host_to_device_memcpy_ce 0.00
+
+Running device_to_host_memcpy_ce.
+memcpy CE CPU(row) <- GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0     26.22     26.21     26.21     26.21
+
+SUM device_to_host_memcpy_ce 104.86
+COEFFICIENT_OF_VARIATION device_to_host_memcpy_ce 0.03
+
+NOTE: The reported results may not reflect the full capabilities of the platform.
+Performance can vary with software drivers, hardware clocks, and system topology.
+
+### ./nvbandwidth -t host_to_all_memcpy_ce all_to_host_memcpy_ce host_to_all_bidirectional_memcpy_ce all_to_host_bidirectional_memcpy_ce
+nvbandwidth Version: v0.10.0
+Built from Git version: v0.10
+
+CUDA Runtime Version: 12.9 (12090)
+CUDA Driver Version (API): 13.0 (13000)
+Driver Version: 580.65.06
+
+Running host_to_all_memcpy_ce.
+memcpy CE CPU(row) -> GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0     26.77     26.79     26.78     26.77
+
+SUM host_to_all_memcpy_ce 107.11
+COEFFICIENT_OF_VARIATION host_to_all_memcpy_ce 0.00
+
+Running all_to_host_memcpy_ce.
+memcpy CE CPU(row) <- GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0     26.05     26.05     26.20     26.05
+
+SUM all_to_host_memcpy_ce 104.36
+COEFFICIENT_OF_VARIATION all_to_host_memcpy_ce 0.04
+
+Running host_to_all_bidirectional_memcpy_ce.
+memcpy CE CPU(row) <-> GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0     20.96     20.94     20.85     20.92
+
+SUM host_to_all_bidirectional_memcpy_ce 83.67
+COEFFICIENT_OF_VARIATION host_to_all_bidirectional_memcpy_ce 0.01
+
+Running all_to_host_bidirectional_memcpy_ce.
+memcpy CE CPU(row) <-> GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0     21.24     21.23     21.17     21.21
+
+SUM all_to_host_bidirectional_memcpy_ce 84.85
+COEFFICIENT_OF_VARIATION all_to_host_bidirectional_memcpy_ce 0.02
+
+NOTE: The reported results may not reflect the full capabilities of the platform.
+Performance can vary with software drivers, hardware clocks, and system topology.
+
+### numactl --cpunodebind=0 --membind=0 ./nvbandwidth -d -t host_to_all_memcpy_ce all_to_host_memcpy_ce host_to_all_bidirectional_memcpy_ce all_to_host_bidirectional_memcpy_ce
+nvbandwidth Version: v0.10.0
+Built from Git version: v0.10
+
+CUDA Runtime Version: 12.9 (12090)
+CUDA Driver Version (API): 13.0 (13000)
+Driver Version: 580.65.06
+
+Running host_to_all_memcpy_ce.
+memcpy CE CPU(row) -> GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0     12.19     12.05     12.39     11.78
+
+SUM host_to_all_memcpy_ce 48.42
+COEFFICIENT_OF_VARIATION host_to_all_memcpy_ce 0.00
+
+Running all_to_host_memcpy_ce.
+memcpy CE CPU(row) <- GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0     10.85     11.67     11.23     11.31
+
+SUM all_to_host_memcpy_ce 45.07
+COEFFICIENT_OF_VARIATION all_to_host_memcpy_ce 0.00
+
+Running host_to_all_bidirectional_memcpy_ce.
+memcpy CE CPU(row) <-> GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0      3.39      3.49      3.44      3.38
+
+SUM host_to_all_bidirectional_memcpy_ce 13.70
+COEFFICIENT_OF_VARIATION host_to_all_bidirectional_memcpy_ce 0.00
+
+Running all_to_host_bidirectional_memcpy_ce.
+memcpy CE CPU(row) <-> GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0      8.23      8.63      8.43      8.38
+
+SUM all_to_host_bidirectional_memcpy_ce 33.67
+COEFFICIENT_OF_VARIATION all_to_host_bidirectional_memcpy_ce 0.00
+
+NOTE: The reported results may not reflect the full capabilities of the platform.
+Performance can vary with software drivers, hardware clocks, and system topology.
+
+### numactl --interleave=all ./nvbandwidth -d -t host_to_all_memcpy_ce all_to_host_memcpy_ce host_to_all_bidirectional_memcpy_ce all_to_host_bidirectional_memcpy_ce
+nvbandwidth Version: v0.10.0
+Built from Git version: v0.10
+
+CUDA Runtime Version: 12.9 (12090)
+CUDA Driver Version (API): 13.0 (13000)
+Driver Version: 580.65.06
+
+Running host_to_all_memcpy_ce.
+memcpy CE CPU(row) -> GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0     26.76     26.76     26.76     26.76
+
+SUM host_to_all_memcpy_ce 107.05
+COEFFICIENT_OF_VARIATION host_to_all_memcpy_ce 0.00
+
+Running all_to_host_memcpy_ce.
+memcpy CE CPU(row) <- GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0     25.88     25.90     25.83     25.87
+
+SUM all_to_host_memcpy_ce 103.47
+COEFFICIENT_OF_VARIATION all_to_host_memcpy_ce 0.05
+
+Running host_to_all_bidirectional_memcpy_ce.
+memcpy CE CPU(row) <-> GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0      8.69     20.63      8.74      8.81
+
+SUM host_to_all_bidirectional_memcpy_ce 46.87
+COEFFICIENT_OF_VARIATION host_to_all_bidirectional_memcpy_ce 0.00
+
+Running all_to_host_bidirectional_memcpy_ce.
+memcpy CE CPU(row) <-> GPU(column) bandwidth (GB/s)
+           0         1         2         3
+ 0     21.69     21.02     22.14     22.46
+
+SUM all_to_host_bidirectional_memcpy_ce 87.31
+COEFFICIENT_OF_VARIATION all_to_host_bidirectional_memcpy_ce 0.02
+
+NOTE: The reported results may not reflect the full capabilities of the platform.
+Performance can vary with software drivers, hardware clocks, and system topology.
+
+### numactl --cpunodebind=3 --membind=3 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=0 --memory=pinned --htod --dtoh --csv --mode=range --start=4096 --end=4096 --increment=4096
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 0: NVIDIA A100-SXM4-40GB
+ Range Mode
+
+bandwidthTest-H2D-Pinned, Bandwidth = 842.9 MB/s, Time = 0.00000 s, Size = 4096 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Pinned, Bandwidth = 1479.3 MB/s, Time = 0.00000 s, Size = 4096 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=3 --membind=3 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=0 --memory=pinned --htod --dtoh --csv --mode=range --start=16384 --end=16384 --increment=16384
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 0: NVIDIA A100-SXM4-40GB
+ Range Mode
+
+bandwidthTest-H2D-Pinned, Bandwidth = 2717.4 MB/s, Time = 0.00001 s, Size = 16384 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Pinned, Bandwidth = 5611.7 MB/s, Time = 0.00000 s, Size = 16384 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=3 --membind=3 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=0 --memory=pinned --htod --dtoh --csv --mode=range --start=65536 --end=65536 --increment=65536
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 0: NVIDIA A100-SXM4-40GB
+ Range Mode
+
+bandwidthTest-H2D-Pinned, Bandwidth = 9596.9 MB/s, Time = 0.00001 s, Size = 65536 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Pinned, Bandwidth = 12165.5 MB/s, Time = 0.00001 s, Size = 65536 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=3 --membind=3 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=0 --memory=pinned --htod --dtoh --csv --mode=range --start=262144 --end=262144 --increment=262144
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 0: NVIDIA A100-SXM4-40GB
+ Range Mode
+
+bandwidthTest-H2D-Pinned, Bandwidth = 18340.2 MB/s, Time = 0.00001 s, Size = 262144 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Pinned, Bandwidth = 19309.7 MB/s, Time = 0.00001 s, Size = 262144 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=3 --membind=3 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=0 --memory=pinned --htod --dtoh --csv --mode=range --start=1048576 --end=1048576 --increment=1048576
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 0: NVIDIA A100-SXM4-40GB
+ Range Mode
+
+bandwidthTest-H2D-Pinned, Bandwidth = 23584.9 MB/s, Time = 0.00004 s, Size = 1048576 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Pinned, Bandwidth = 24463.0 MB/s, Time = 0.00004 s, Size = 1048576 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=3 --membind=3 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=0 --memory=pinned --htod --dtoh --csv --mode=range --start=4194304 --end=4194304 --increment=4194304
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 0: NVIDIA A100-SXM4-40GB
+ Range Mode
+
+bandwidthTest-H2D-Pinned, Bandwidth = 25462.0 MB/s, Time = 0.00016 s, Size = 4194304 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Pinned, Bandwidth = 25397.3 MB/s, Time = 0.00016 s, Size = 4194304 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=3 --membind=3 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=0 --memory=pinned --htod --dtoh --csv --mode=range --start=16777216 --end=16777216 --increment=16777216
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 0: NVIDIA A100-SXM4-40GB
+ Range Mode
+
+bandwidthTest-H2D-Pinned, Bandwidth = 25951.4 MB/s, Time = 0.00062 s, Size = 16777216 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Pinned, Bandwidth = 21552.2 MB/s, Time = 0.00074 s, Size = 16777216 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=3 --membind=3 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=0 --memory=pinned --htod --dtoh --csv --mode=range --start=67108864 --end=67108864 --increment=67108864
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 0: NVIDIA A100-SXM4-40GB
+ Range Mode
+
+bandwidthTest-H2D-Pinned, Bandwidth = 26067.4 MB/s, Time = 0.00246 s, Size = 67108864 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Pinned, Bandwidth = 21572.4 MB/s, Time = 0.00297 s, Size = 67108864 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+### numactl --cpunodebind=3 --membind=3 /glade/u/apps/common/25.10/spack/opt/spack/cuda/12.9.0/b74h/extras/demo_suite/bandwidthTest --device=0 --memory=pinned --htod --dtoh --csv --mode=range --start=268435456 --end=268435456 --increment=268435456
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 0: NVIDIA A100-SXM4-40GB
+ Range Mode
+
+bandwidthTest-H2D-Pinned, Bandwidth = 26102.1 MB/s, Time = 0.00981 s, Size = 268435456 bytes, NumDevsUsed = 1
+bandwidthTest-D2H-Pinned, Bandwidth = 22378.1 MB/s, Time = 0.01144 s, Size = 268435456 bytes, NumDevsUsed = 1
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.

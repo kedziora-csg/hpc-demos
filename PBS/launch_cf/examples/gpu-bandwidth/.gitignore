@@ -1,0 +1,4 @@
+# per-step output written by launch_cf; the RESULT lines are kept in results.txt
+stdout-*/
+# PBS job output
+gpubw_*.o*

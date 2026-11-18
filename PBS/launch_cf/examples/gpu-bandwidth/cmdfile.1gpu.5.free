@@ -1,0 +1,6 @@
+# 5 steps, 1 GPUs per node, mode free -- written by gen_cmdfile_gpu.sh
+./run_step.sh 0 free
+./run_step.sh 0 free
+./run_step.sh 0 free
+./run_step.sh 0 free
+./run_step.sh 0 free

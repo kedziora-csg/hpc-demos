@@ -1,0 +1,5 @@
+# 4 steps, 2 GPUs per node, mode membind -- written by gen_cmdfile_gpu.sh
+./run_step.sh 0 membind
+./run_step.sh 1 membind
+./run_step.sh 0 membind
+./run_step.sh 1 membind
