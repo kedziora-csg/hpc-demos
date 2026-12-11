@@ -102,6 +102,6 @@ clobber: clean
 	@echo "(netcdf-postproc/data left in place; delete it by hand to re-slice)"
 	rm -f $(addsuffix /launch_cf.*.pbs,$(EXAMPLES))
 	rm -f $(addsuffix /launch_cf.o*,$(EXAMPLES))
-	rm -f gpu-bandwidth/gpubw_*.o* gpu-bandwidth/submitted.log
+	rm -f gpu-bandwidth/gpubw_*.o* gpu-bandwidth/gpubw_*.pbs gpu-bandwidth/submitted.log
 
 .PHONY: all cmdfiles netcdf-data numa-cmdfiles submit dryrun csv clean clobber

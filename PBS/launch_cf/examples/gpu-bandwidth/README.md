@@ -1,6 +1,7 @@
 # GPU Steps: Host–GPU Bandwidth Under `launch_cf`
 
-This example runs one GPU per `launch_cf` step on Derecho's GPU nodes. Each
+This example runs one GPU per `launch_cf` step on Derecho's GPU nodes, using
+`launch_cf --ngpus`. Each
 step measures how fast its GPU copies data to and from host memory, using
 `nvbandwidth` from [`GPU/host-device-bandwidth`](../../../../GPU/host-device-bandwidth).
 It records where PBS put the step: which node, GPU, cores and memory.
@@ -13,8 +14,9 @@ see [The queues table](#the-queues-table).
 
 What it found (see [Results](#results)):
 
-- **`launch_cf` cannot ask for GPUs**, so this example submits through a small
-  wrapper, [`launch_cf_gpu.sh`](launch_cf_gpu.sh).
+- **`launch_cf --ngpus N` runs one step per GPU.** It asks for N GPUs per
+  node, runs N steps at once on each node, and gives each step its own GPU
+  through `CUDA_VISIBLE_DEVICES`. See [GPU steps](#gpu-steps-with-launch_cf---ngpus).
 - **A job sees only the GPUs and cores it asked for,** in both queues. A main
   queue job that asks for 1 GPU and 1 core gets the whole node to itself, but
   can use only that one GPU and core.
@@ -32,7 +34,10 @@ has not been run yet:
 
     ../../../../GPU/host-device-bandwidth/build_nvbandwidth.sh
 
-Then submit the runs from this directory:
+Then submit the runs from this directory. `--ngpus` is not yet in the
+installed `launch_cf`, so `submit_matrix.sh` puts the development copy from
+[NCAR/pbstools](https://github.com/NCAR/pbstools)
+(`/glade/derecho/scratch/kedziora/pbstools/bin`) first in `PATH`.
 
     ./submit_matrix.sh                 # main and develop: 12 launch_cf runs
     ./submit_matrix.sh limits          # develop's array and GPU limits, on their own
@@ -51,33 +56,38 @@ The files:
 
 | file | what it does |
 |------|--------------|
-| [`launch_cf_gpu.sh`](launch_cf_gpu.sh) | submits a command file like `launch_cf`, with `ngpus` in the select statement |
-| [`gen_cmdfile_gpu.sh`](gen_cmdfile_gpu.sh) | writes a command file of `run_step.sh` lines, giving each step on a node its own GPU |
-| [`run_step.sh`](run_step.sh) | one step: runs `nvbandwidth` on one GPU and records the node, GPU, cores and memory domains |
+| [`gen_cmdfile_gpu.sh`](gen_cmdfile_gpu.sh) | writes a command file of `run_step.sh` lines |
+| [`run_step.sh`](run_step.sh) | one step: runs `nvbandwidth` on the step's GPU and records the node, GPU, cores and memory domains |
 | [`config_env.sh`](config_env.sh) | loads the CUDA module on the node, before the steps run |
-| [`submit_matrix.sh`](submit_matrix.sh) | submits every case and logs the job ids in `submitted.log` |
+| [`submit_matrix.sh`](submit_matrix.sh) | submits every case with `launch_cf --ngpus` and logs the job ids in `submitted.log` |
 | [`summarize.sh`](summarize.sh) | prints one table per run from the steps' `RESULT` lines |
 
-## Why a wrapper
+## GPU steps with `launch_cf --ngpus`
 
-`launch_cf` builds its select statement without `ngpus`, and it refuses any
-argument containing `select`. PBS will not accept `-l ngpus` for the whole job
-alongside a select statement either:
+`launch_cf --ngpus N` (Derecho only) puts `ngpus=N` in each node's select
+statement and runs N steps at once on each node, one per GPU. PBS sets
+`CUDA_VISIBLE_DEVICES` to the job's GPUs, and `launch_cf` narrows it for each
+step to a GPU of its own. The steps therefore need not say which GPU to use,
+and every line of the command file is the same. `run_step.sh` finds its GPU's
+NUMA domain from `CUDA_VISIBLE_DEVICES`.
 
-    qsub: "-lresource=" cannot be used with "select" or "place", resource is: ngpus
+Unless told otherwise, `launch_cf` gives each node 16 cores and a quarter of a
+GPU node's memory per GPU. This example asks for one core per step instead
+(`--ppn N --nthreads 1`), which shows where PBS puts a GPU job's cores. Each
+case is submitted as
 
-So neither the installed `launch_cf` nor the version in NCAR/pbstools PR 13
-can request a GPU. [`launch_cf_gpu.sh`](launch_cf_gpu.sh) does `launch_cf`'s
-job-array arithmetic itself. It writes a select statement with one GPU per
-step and submits `launch_cf`'s own PBS script, `share/launch_cf.pbs`,
-unchanged. That script runs one step per MPI slot of the node
-(`mpiprocs`), so GPU steps need nothing more from it. A `--ngpus` option in
-`launch_cf` would make the wrapper unnecessary.
+    launch_cf -A $PBS_ACCOUNT -l walltime=00:10:00 -q main \
+        --ngpus 4 --ppn 4 --nthreads 1 cmdfile.4.free
 
-**Each step must use its own GPU.** PBS sets `CUDA_VISIBLE_DEVICES` to the
-job's GPUs, and all the steps on a node share that list. `gen_cmdfile_gpu.sh`
-therefore gives each step on a node a different slot, 0 to ngpus−1, and
-`run_step.sh` narrows `CUDA_VISIBLE_DEVICES` to that one GPU.
+which requests
+
+    #PBS -l select=1:ncpus=4:mpiprocs=4:ompthreads=1:mem=487G:ngpus=4:gpu_type=a100
+
+The results below were taken on 2026-10-09, before `launch_cf` had `--ngpus`,
+with a wrapper script that requested the same `ncpus`, `mpiprocs` and `ngpus`
+and gave each step its own GPU in the same way. That wrapper did not ask for
+`mem` or `gpu_type`, so its jobs got the queue's default memory: 487 GB in
+`gpu` and 120 GB in `gpudev`.
 
 ## Results
 

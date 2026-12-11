@@ -1,21 +1,20 @@
 #!/bin/bash
 #
-# One launch_cf step: measure host <-> GPU copy bandwidth on one of the job's
-# GPUs with nvbandwidth, and record where the step ran.
+# One launch_cf step: measure host <-> GPU copy bandwidth on the step's GPU
+# with nvbandwidth, and record where the step ran.
 #
-#   run_step.sh <slot> [free|membind]
+#   run_step.sh [free|membind]
 #
-#   slot     which of the job's GPUs to use, 0 .. ngpus-1, in the order of
-#            CUDA_VISIBLE_DEVICES.  gen_cmdfile_gpu.sh gives each step on a
-#            node its own slot.
 #   free     (default) no placement: the host buffers land in the NUMA domain
 #            of whichever core the step runs on, like most programs' memory
 #   membind  numactl --membind=<d>: the host buffers go in the GPU's own
 #            domain d, whichever cores the job was given
 #
-# PBS limits a job to the GPUs and cores it asked for, so a step can see only
-# its own job's GPUs.  nvbandwidth runs with -d, so it does not move itself
-# to the GPU's cores; where its memory goes is up to "mode".
+# launch_cf --ngpus gives each step a GPU of its own: it sets
+# CUDA_VISIBLE_DEVICES to that one GPU.  PBS limits the job to the GPUs and
+# cores it asked for, so nvidia-smi lists only the job's GPUs.  nvbandwidth
+# runs with -d, so it does not move itself to the GPU's cores; where its
+# memory goes is up to "mode".
 #
 # The last line of the output is a RESULT line for ./summarize.sh.
 #
@@ -27,21 +26,25 @@
 #                       together are copying at the same time
 
 set -u
-slot="$1"
-mode="${2:-free}"
+mode="${1:-free}"
 here=$(cd "$(dirname "$0")" && pwd)
 nvb="${NVBANDWIDTH:-$here/../../../../GPU/host-device-bandwidth/nvbandwidth}"
 samples="${NVB_SAMPLES:-10}"
 
 [ -x "$nvb" ] || { echo "ERROR: no $nvb -- run GPU/host-device-bandwidth/build_nvbandwidth.sh"; exit 1; }
-IFS=, read -ra gpus <<<"${CUDA_VISIBLE_DEVICES:-}"
-[ "$slot" -lt "${#gpus[@]}" ] ||
-    { echo "ERROR: slot $slot, but this job has ${#gpus[@]} GPUs (CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-})"; exit 1; }
-uuid="${gpus[$slot]}"
+case "${CUDA_VISIBLE_DEVICES:-}" in
+    ""|*,*) echo "ERROR: CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-} is not one GPU -- run the steps with launch_cf --ngpus"; exit 1 ;;
+esac
+
+# the step's GPU, and which of the job's GPUs it is (slot, in nvidia-smi's
+# order, which need not be the order of CUDA_VISIBLE_DEVICES in the job)
+IFS=', ' read -r uuid bus < <(nvidia-smi -i "$CUDA_VISIBLE_DEVICES" --query-gpu=uuid,pci.bus_id --format=csv,noheader)
+bus="${bus,,}"
+mapfile -t gpus < <(nvidia-smi --query-gpu=uuid --format=csv,noheader)
+slot=-1
+for i in "${!gpus[@]}"; do [ "${gpus[$i]}" = "$uuid" ] && slot=$i; done
 
 # the NUMA domain of the GPU's PCIe link
-bus=$(nvidia-smi -i "$uuid" --query-gpu=pci.bus_id --format=csv,noheader)
-bus="${bus,,}"
 gpu_dom=$(cat "/sys/bus/pci/devices/${bus#0000}/numa_node")
 
 # the cores this job may use, and their domains
@@ -55,14 +58,14 @@ case "$mode" in
 esac
 
 echo "host $(hostname -s)  job ${PBS_JOBID:-none}  queue ${PBS_QUEUE:-none}"
-echo "job GPUs ${#gpus[@]}: ${CUDA_VISIBLE_DEVICES:-}"
+echo "job GPUs ${#gpus[@]}: ${gpus[*]}"
 echo "slot $slot: $uuid  bus $bus  NUMA domain $gpu_dom"
 echo "job cores $cpus  (domains $cpu_doms)  mode $mode"
 
 out=$(mktemp)
 trap 'rm -f "$out"' EXIT
 t0=$(date +%s.%N)
-CUDA_VISIBLE_DEVICES="$uuid" "${pre[@]}" "$nvb" -d -b 1024 -i "$samples" \
+"${pre[@]}" "$nvb" -d -b 1024 -i "$samples" \
     -t host_to_device_memcpy_ce device_to_host_memcpy_ce >"$out" 2>&1 &
 pid=$!
 

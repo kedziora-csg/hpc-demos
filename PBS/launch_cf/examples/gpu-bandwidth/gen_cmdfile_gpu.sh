@@ -1,29 +1,27 @@
 #!/bin/bash
 #
-# Write a command file of run_step.sh steps, one per GPU.
+# Write a command file of run_step.sh steps.
 #
-#   ./gen_cmdfile_gpu.sh <ngpus> <nsteps> [free|membind] [file]
+#   ./gen_cmdfile_gpu.sh <nsteps> [free|membind] [file]
 #
-#   ngpus    GPUs per node, as given to launch_cf_gpu.sh --ngpus
-#   nsteps   steps in all; launch_cf runs them ngpus to a node
+#   nsteps   steps in all; launch_cf --ngpus N runs them N to a node, one
+#            per GPU
 #   mode     free (default) or membind, see run_step.sh
-#   file     default cmdfile.<ngpus>gpu.<nsteps>.<mode>
+#   file     default cmdfile.<nsteps>.<mode>
 #
-# launch_cf hands steps to nodes in blocks of ngpus, in file order, so the
-# slot -- which of the node's GPUs a step uses -- cycles 0 .. ngpus-1 down
-# the file.
+# Every line is the same: launch_cf gives each step its own GPU, so the
+# steps need not say which one to use.
 
 set -u
-[ $# -ge 2 ] || { sed -n '3,12p' "$0"; exit 1; }
-ngpus="$1"
-nsteps="$2"
-mode="${3:-free}"
-file="${4:-cmdfile.${ngpus}gpu.${nsteps}.${mode}}"
+[ $# -ge 1 ] || { sed -n '3,13p' "$0"; exit 1; }
+nsteps="$1"
+mode="${2:-free}"
+file="${3:-cmdfile.${nsteps}.${mode}}"
 
 {
-    echo "# $nsteps steps, $ngpus GPUs per node, mode $mode -- written by $(basename "$0")"
+    echo "# $nsteps steps, mode $mode -- written by $(basename "$0")"
     for ((s = 0; s < nsteps; s++)); do
-        echo "./run_step.sh $((s % ngpus)) $mode"
+        echo "./run_step.sh $mode"
     done
 } >"$file"
 echo "$file"

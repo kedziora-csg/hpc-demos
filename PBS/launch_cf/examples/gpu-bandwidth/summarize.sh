@@ -9,8 +9,9 @@
 #
 # Columns:
 #   node, sub   the node, and the subjob of the array
-#   gpu, dom    which of the job's GPUs the step used (slot/GPUs in the job),
-#               and the NUMA domain that GPU is attached to
+#   gpu, dom    which of the job's GPUs the step used (its place in
+#               nvidia-smi's list/GPUs in the job), and the NUMA domain that
+#               GPU is attached to
 #   cores, dom  the cores PBS gave the job, and their NUMA domains
 #   memory      domain:MiB of the step's host memory while it copied
 #   H2D D2H     GB/s, host to GPU and back, median of 10 samples of 16 copies
